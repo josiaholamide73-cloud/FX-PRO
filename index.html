@@ -28,7 +28,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <footer class="footer"><span>© 2026 FX PRO · Built for clear currency insights.</span><span>Reference data may be delayed. Not a trading platform.</span></footer>
 </div>
 <script>
-const API='https://open.er-api.com/v6/latest/USD';
+const API='https://open.er-api.com/v6/latest/USD';\nconst MARKET_DATA_API='https://YOUR-WORKER.workers.dev';
 const names={USD:'US Dollar',NGN:'Nigerian Naira',EUR:'Euro',GBP:'British Pound',JPY:'Japanese Yen',CAD:'Canadian Dollar',AUD:'Australian Dollar',CHF:'Swiss Franc',CNY:'Chinese Yuan',GHS:'Ghanaian Cedi',ZAR:'South African Rand',KES:'Kenyan Shilling',INR:'Indian Rupee',AED:'UAE Dirham',SAR:'Saudi Riyal',XOF:'West African CFA Franc',BRL:'Brazilian Real',NZD:'New Zealand Dollar',SGD:'Singapore Dollar'};
 const flags={USD:'🇺🇸',NGN:'🇳🇬',EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',CAD:'🇨🇦',AUD:'🇦🇺',CHF:'🇨🇭',CNY:'🇨🇳',GHS:'🇬🇭',ZAR:'🇿🇦',KES:'🇰🇪',INR:'🇮🇳',AED:'🇦🇪',SAR:'🇸🇦',XOF:'🌍',BRL:'🇧🇷',NZD:'🇳🇿',SGD:'🇸🇬'};
 let rates={},base='USD',lastUpdate=null;
@@ -54,7 +54,7 @@ async function loadCandles(){
  if(!fxCandleSeries)return;
  setChartStatus('Loading '+currentInterval+' USD/EUR candles…');
  try{
-  const response=await fetch('/api/candles?interval='+encodeURIComponent(currentInterval),{cache:'no-store'});
+  const response=await fetch(MARKET_DATA_API+'/api/candles?interval='+encodeURIComponent(currentInterval),{cache:'no-store'});
   const data=await response.json();if(!response.ok||!Array.isArray(data.candles))throw new Error(data.error||'Market-data service is not configured.');
   fxCandleSeries.setData(data.candles);fxChart.timeScale().fitContent();
   setChartStatus('Connected · '+data.candles.length+' candles · updated '+new Date().toLocaleTimeString(),true);
