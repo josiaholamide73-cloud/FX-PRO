@@ -19,7 +19,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <section class="hero"><div><div class="eyebrow">Market overview · Global + Nigeria</div><h1>Know the value of money.</h1><p>Currency rates, market movements and conversion — in one clear view.</p></div><div class="updated">REFERENCE DATA<br><strong id="updated">Fetching latest rates…</strong><br><span>Auto-refresh every 5 minutes</span></div></section>
 <main class="grid">
 <section class="card"><div class="card-head"><span class="card-title">EUR / USD</span><span class="tag">MAJOR PAIR</span></div><div class="rate-pair"><span class="flag">🇪🇺</span> Euro <span>→</span><span class="flag">🇺🇸</span> US Dollar</div><div class="big-rate" id="mainRate">—</div><div class="subtle" id="mainCaption">Loading reference rate</div><div class="stat-row"><div><div class="stat-label">BASE CURRENCY</div><div class="stat-value">EUR</div></div><div><div class="stat-label">QUOTE CURRENCY</div><div class="stat-value">USD</div></div><div><div class="stat-label">SOURCE</div><div class="stat-value">Open ER API</div></div></div></section>
-<section class="card converter"><div class="card-head"><span class="card-title">Currency converter</span><span class="tag">INSTANT</span></div><label class="field-label" for="amount">YOU SEND</label><div class="currency-field"><input id="amount" type="number" min="0" step="any" value="30"><select id="from"></select></div><button class="swap" id="swap" aria-label="Swap currencies">↕</button><label class="field-label" for="to">YOU RECEIVE</label><div class="currency-field"><input id="result" readonly value="—"><select id="to"></select></div><div class="convert-result"><div class="result-num" id="resultLarge">—</div><div class="convert-note" id="convertNote">Waiting for rate data…</div></div><div class="error" id="convertError"></div></section>
+<section class="card converter"><div class="card-head"><span class="card-title">Currency converter</span><span class="tag">INSTANT</span></div><label class="field-label" for="amount">YOU SEND</label><div class="currency-field"><input id="amount" type="number" min="0" step="any" value="30"><select id="from"></select></div><button class="swap" id="swap" aria-label="Swap currencies">↕</button><label class="field-label" for="to">YOU RECEIVE</label><div class="currency-field"><input id="result" readonly value="—"><select id="to"></select></div><div class="convert-result"><div class="result-num" id="resultLarge">—</div><div class="convert-note" id="convertNote">Waiting for rate data…</div></div><div class="error" id="convertError" role="status" aria-live="polite"></div><button class="primary" id="refreshRates" type="button" style="width:100%;margin-top:10px">Refresh exchange rates</button></section>
 <section class="card"><div class="card-head"><span class="card-title">Market pulse</span><span class="tag">REFERENCE</span></div><div class="rate-pair">Selected base currency</div><div class="big-rate" id="baseCount">—</div><div class="subtle">Currencies available in this rate feed</div><div class="stat-row"><div><div class="stat-label">BASE</div><div class="stat-value" id="baseLabel">USD</div></div><div><div class="stat-label">LAST CHECK</div><div class="stat-value" id="lastCheck">—</div></div></div></section>
 <section class="card chart-card"><div class="card-head"><div><div class="card-title">Live market candlesticks</div><div class="subtle" id="chartSubtitle">EUR / USD · live forex market feed</div></div><span class="tag">LIVE FOREX DATA</span></div><div class="chart-intervals" id="chartIntervals"><button type="button" data-interval="1min" class="active">1m</button><button type="button" data-interval="5min">5m</button><button type="button" data-interval="15min">15m</button><button type="button" data-interval="30min">30m</button><button type="button" data-interval="1h">1h</button><button type="button" data-interval="4h">4h</button><button type="button" data-interval="1day">1D</button><button type="button" data-interval="1week">1W</button></div><div class="chart-wrap"><div id="fxpro-tv-chart" class="tv-chart" aria-label="EUR USD candlestick chart with moving average and RSI"></div></div><div class="chart-foot"><span>EUR / USD · green bullish · red bearish · Moving Average + RSI</span><span>Source: Twelve Data</span></div><div class="chart-status" id="chartStatus"><span class="status-dot"></span><span id="chartStatusText">Waiting for secure market-data connection…</span></div><div class="subtle" id="chartNote" style="margin-top:8px">Candles are calculated from EUR/USD OHLC using reciprocal prices. Data refreshes periodically; intrabar tick streaming depends on your provider plan.</div></section>
 <section class="card market"><div class="card-head"><span class="card-title">Currency watchlist</span><span class="tag">LIVE REFERENCE RATES</span></div><table class="table"><thead><tr><th>CURRENCY</th><th>VALUE PER USD</th><th>RELATIVE BAR</th><th>STATUS</th></tr></thead><tbody id="watchlist"><tr><td colspan="4" class="subtle">Loading currency data…</td></tr></tbody></table><div class="error" id="rateError"></div></section>
@@ -38,7 +38,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <script>
 const API_URLS=[
  'https://open.er-api.com/v6/latest/USD',
- 'https://api.frankfurter.app/latest?from=USD'
+ 'https://api.frankfurter.app/latest?from=USD',
+ 'https://api.frankfurter.dev/v1/latest?base=USD'
 ];
 const names={USD:'US Dollar',NGN:'Nigerian Naira',EUR:'Euro',GBP:'British Pound',JPY:'Japanese Yen',CAD:'Canadian Dollar',AUD:'Australian Dollar',CHF:'Swiss Franc',CNY:'Chinese Yuan',GHS:'Ghanaian Cedi',ZAR:'South African Rand',KES:'Kenyan Shilling',INR:'Indian Rupee',AED:'UAE Dirham',SAR:'Saudi Riyal',XOF:'West African CFA Franc',BRL:'Brazilian Real',NZD:'New Zealand Dollar',SGD:'Singapore Dollar'};
 const flags={USD:'🇺🇸',NGN:'🇳🇬',EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',CAD:'🇨🇦',AUD:'🇦🇺',CHF:'🇨🇭',CNY:'🇨🇳',GHS:'🇬🇭',ZAR:'🇿🇦',KES:'🇰🇪',INR:'🇮🇳',AED:'🇦🇪',SAR:'🇸🇦',XOF:'🌍',BRL:'🇧🇷',NZD:'🇳🇿',SGD:'🇸🇬'};
@@ -109,11 +110,12 @@ async function loadRates(){
   ['from','to','compareA','compareB'].forEach((id,i)=>populate($(id),['EUR','USD','EUR','USD'][i]));
   renderWatch();convert();compare();
  }catch(error){
-  $('connection').textContent='OFFLINE';
-  $('updated').textContent='Rate service unavailable';
-  $('rateError').textContent='Could not load rates. Please check your internet connection and tap refresh. ('+error.message+')';
-  $('mainCaption').textContent='Reference rate temporarily unavailable';
-  $('convertNote').textContent='Waiting for rate data…';
+  $('connection').textContent=Object.keys(rates).length?'STALE DATA':'OFFLINE';
+  $('updated').textContent=Object.keys(rates).length?'Showing last available rates':'Rate service unavailable';
+  $('rateError').textContent='Could not refresh exchange rates. '+(Object.keys(rates).length?'Your last loaded rates are still available. ':'Check your internet connection and try again. ')+ '('+error.message+')';
+  $('mainCaption').textContent=Object.keys(rates).length?'Showing previously loaded reference rate':'Reference rate temporarily unavailable';
+  $('convertNote').textContent=Object.keys(rates).length?'Using last available rates · refresh to update':'Waiting for rate data…';
+  if(Object.keys(rates).length)convert();
  }
 }
 function compare(){
@@ -160,6 +162,7 @@ function initLiveChart(){
   renderLiveChart();
  });
 }
+$('refreshRates').addEventListener('click',loadRates);
 $('amount').addEventListener('input',convert);
 $('from').addEventListener('change',convert);
 $('to').addEventListener('change',convert);
