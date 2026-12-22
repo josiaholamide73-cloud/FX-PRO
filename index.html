@@ -112,6 +112,9 @@ button,a,select,input{touch-action:manipulation}
  .splash-title{font-size:clamp(48px,10vw,80px)}
  .splash-caption{margin-top:12px}
 }
+
+/* Desktop: let Market Pulse use the full available row width instead of leaving a wide empty area. */
+@media(min-width:1101px){.grid>.card:nth-child(3){grid-column:1/-1}.grid>.card:nth-child(3) .stat-row{max-width:720px}}
 </style>
 </head>
 <body>
