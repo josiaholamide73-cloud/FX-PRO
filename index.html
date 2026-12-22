@@ -23,6 +23,16 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <section class="card"><div class="card-head"><span class="card-title">Market pulse</span><span class="tag">REFERENCE</span></div><div class="rate-pair">Selected base currency</div><div class="big-rate" id="baseCount">—</div><div class="subtle">Currencies available in this rate feed</div><div class="stat-row"><div><div class="stat-label">BASE</div><div class="stat-value" id="baseLabel">USD</div></div><div><div class="stat-label">LAST CHECK</div><div class="stat-value" id="lastCheck">—</div></div></div></section>
 <section class="card chart-card"><div class="card-head"><div><div class="card-title">Live market candlesticks</div><div class="subtle" id="chartSubtitle">EUR / USD · live forex market feed</div></div><span class="tag">LIVE FOREX DATA</span></div><div class="chart-intervals" id="chartIntervals"><button type="button" data-interval="1min" class="active">1m</button><button type="button" data-interval="5min">5m</button><button type="button" data-interval="15min">15m</button><button type="button" data-interval="30min">30m</button><button type="button" data-interval="1h">1h</button><button type="button" data-interval="4h">4h</button><button type="button" data-interval="1day">1D</button><button type="button" data-interval="1week">1W</button></div><div class="chart-wrap"><div id="fxpro-tv-chart" class="tv-chart" aria-label="EUR USD candlestick chart with moving average and RSI"></div></div><div class="chart-foot"><span>EUR / USD · green bullish · red bearish · Moving Average + RSI</span><span>Source: Twelve Data</span></div><div class="chart-status" id="chartStatus"><span class="status-dot"></span><span id="chartStatusText">Waiting for secure market-data connection…</span></div><div class="subtle" id="chartNote" style="margin-top:8px">Candles are calculated from EUR/USD OHLC using reciprocal prices. Data refreshes periodically; intrabar tick streaming depends on your provider plan.</div></section>
 <section class="card market"><div class="card-head"><span class="card-title">Currency watchlist</span><span class="tag">LIVE REFERENCE RATES</span></div><table class="table"><thead><tr><th>CURRENCY</th><th>VALUE PER USD</th><th>RELATIVE BAR</th><th>STATUS</th></tr></thead><tbody id="watchlist"><tr><td colspan="4" class="subtle">Loading currency data…</td></tr></tbody></table><div class="error" id="rateError"></div></section>
+<section class="card nfp-card" id="nfpAlert" style="grid-column:1/-1;border-color:#a8f06a55">
+ <div class="card-head"><div><div class="card-title">🇺🇸 US Non-Farm Payroll (NFP) alert</div><div class="subtle">Monthly US employment report · commonly released on the first Friday</div></div><span class="tag">HIGH-IMPACT NEWS</span></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:center">
+  <div><div class="stat-label">NEXT EXPECTED RELEASE</div><div id="nfpDate" style="font:600 20px 'Space Grotesk';margin-top:5px">Checking calendar…</div></div>
+  <div><div class="stat-label">ESTIMATED TIME</div><div style="font:600 20px 'Space Grotesk';margin-top:5px">8:30 AM New York time</div><div class="subtle">Eastern Time (ET)</div></div>
+  <div><div class="stat-label">ESTIMATED COUNTDOWN</div><div id="nfpCountdown" style="font:600 20px 'Space Grotesk';margin-top:5px">Calculating…</div></div>
+ </div>
+ <p class="subtle" id="nfpNote" style="line-height:1.7;margin:14px 0 0">This is an estimated reminder based on the usual release pattern, not a confirmed announcement. Official dates and times can change. Check the calendars below before relying on the schedule.</p>
+ <div class="calendar-actions" style="margin-top:12px"><a class="calendar-link" href="https://www.bls.gov/schedule/news_release/empsit.htm" target="_blank" rel="noopener noreferrer">Confirm date with the US Bureau of Labor Statistics ↗</a><a class="calendar-link" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">Check Forex Factory calendar ↗</a></div>
+</section>
 <section class="card calendar-card" id="forexFactoryCalendar">
  <div class="card-head"><div><div class="card-title">Economic calendar</div><div class="subtle">Calendar information provided directly by Forex Factory</div></div><span class="tag">EXTERNAL SOURCE</span></div>
  <p class="subtle" style="line-height:1.7;margin:0 0 14px">Explore scheduled economic releases, their currencies, expected impact levels, and published results. Times and event details are maintained by Forex Factory and may change.</p>
@@ -116,6 +126,41 @@ async function loadRates(){
   $('convertNote').textContent='Waiting for rate data…';
  }
 }
+function getEasternParts(date){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);
+ return Object.fromEntries(parts.map(p=>[p.type,p.value]));
+}
+function easternLocalToUtc(year,month,day,hour,minute){
+ const target=Date.UTC(year,month-1,day,hour,minute,0);
+ let guess=target;
+ for(let i=0;i<3;i++){
+  const p=getEasternParts(new Date(guess));
+  const represented=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute),Number(p.second));
+  guess+=target-represented;
+ }
+ return new Date(guess);
+}
+function nextNfpEstimate(now=new Date()){
+ const eastern=getEasternParts(now),year=Number(eastern.year),month=Number(eastern.month);
+ for(let offset=0;offset<3;offset++){
+  const first=new Date(Date.UTC(year,month-1+offset,1));
+  const firstFriday=1+((5-first.getUTCDay()+7)%7);
+  const candidate=easternLocalToUtc(first.getUTCFullYear(),first.getUTCMonth()+1,firstFriday,8,30);
+  if(candidate>now)return candidate;
+ }
+ return null;
+}
+function updateNfpAlert(){
+ const dateEl=$('nfpDate'),countEl=$('nfpCountdown');
+ if(!dateEl||!countEl)return;
+ const target=nextNfpEstimate(),now=new Date();
+ if(!target){dateEl.textContent='See official calendar';countEl.textContent='Not available';return}
+ dateEl.textContent=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(target);
+ const ms=target-now;
+ if(ms<=0){countEl.textContent='Release window';return}
+ const days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000),minutes=Math.floor(ms%3600000/60000),seconds=Math.floor(ms%60000/1000);
+ countEl.textContent=days+'d '+hours+'h '+minutes+'m '+seconds+'s';
+}
 function compare(){
  if(!Object.keys(rates).length)return;
  const a=$('compareA').value,b=$('compareB').value;
@@ -172,6 +217,8 @@ $('theme').addEventListener('click',()=>{
  renderLiveChart();
 });
 initLiveChart();
+updateNfpAlert();
+setInterval(updateNfpAlert,1000);
 loadRates();
 setInterval(loadRates,300000);
 </script>
