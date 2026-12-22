@@ -27,7 +27,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 <body>
 <div class="splash-screen" aria-label="FX PRO welcome screen"><div class="splash-brand"><div class="splash-mark">FX</div><div class="splash-title">FX <span>PRO</span></div><div class="splash-caption">Global Currency Intelligence</div></div></div>
 <div class="shell">
-<header class="topbar"><div class="brand"><div class="logo">FX</div><div><div class="brand-name">FX PRO</div><div class="brand-sub">GLOBAL CURRENCY INTELLIGENCE</div></div></div><div class="top-actions"><div class="pill"><span class="live-dot"></span><span id="connection">CONNECTING</span></div><button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open settings menu" aria-expanded="false" aria-controls="settingsMenu">⋮</button><nav class="settings-menu" id="settingsMenu" hidden aria-label="Website settings"><div class="menu-heading">FX PRO MENU</div><a href="#nfpSection" class="menu-link">Non-Farm Payroll (NFP)</a><a href="#forexFactoryCalendar" class="menu-link">Economic calendar & news</a><a href="tutorial.html" class="menu-link">Trading tutorial</a><div class="menu-divider"></div><label class="menu-theme"><span>Website theme</span><select id="theme" aria-label="Choose website theme"><option value="system">System default</option><option value="dark">Dark</option><option value="light">Light</option></select></label></nav></div></header>
+<header class="topbar"><div class="brand"><div class="logo">FX</div><div><div class="brand-name">FX PRO</div><div class="brand-sub">GLOBAL CURRENCY INTELLIGENCE</div></div></div><div class="top-actions"><div class="pill"><span class="live-dot"></span><span id="connection">CONNECTING</span></div><button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open settings menu" title="Open menu" aria-expanded="false" aria-controls="settingsMenu">⋮</button><nav class="settings-menu" id="settingsMenu" hidden aria-label="Website settings"><div class="menu-heading">FX PRO MENU</div><a href="#nfpSection" class="menu-link">Non-Farm Payroll (NFP)</a><a href="#forexFactoryCalendar" class="menu-link">Economic calendar & weekly news</a><a href="tutorial.html" class="menu-link">Trading tutorial</a><div class="menu-divider"></div><label class="menu-theme"><span>Website theme</span><select id="theme" aria-label="Choose website theme"><option value="system">System default</option><option value="dark">Dark</option><option value="light">Light</option></select></label></nav></div></header>
 <section class="hero"><div><div class="eyebrow">Market overview · Global + Nigeria</div><h1>Know the value of money.</h1><p>Currency rates, market movements and conversion — in one clear view.</p></div><div class="updated">REFERENCE DATA<br><strong id="updated">Fetching latest rates…</strong><br><span>Auto-refresh every 5 minutes</span></div></section>
 <main class="grid">
 <section class="card"><div class="card-head"><span class="card-title">EUR / USD</span><span class="tag">MAJOR PAIR</span></div><div class="rate-pair"><span class="flag">🇪🇺</span> Euro <span>→</span><span class="flag">🇺🇸</span> US Dollar</div><div class="big-rate" id="mainRate">—</div><div class="subtle" id="mainCaption">Loading reference rate</div><div class="stat-row"><div><div class="stat-label">BASE CURRENCY</div><div class="stat-value">EUR</div></div><div><div class="stat-label">QUOTE CURRENCY</div><div class="stat-value">USD</div></div><div><div class="stat-label">SOURCE</div><div class="stat-value">Open ER API</div></div></div></section>
@@ -175,7 +175,28 @@ function initLiveChart(){
   renderLiveChart();
  });
 }
-const menuToggle=$('menuToggle'),settingsMenu=$('settingsMenu');\nmenuToggle.addEventListener('click',()=>{const opening=settingsMenu.hidden;settingsMenu.hidden=!opening;menuToggle.setAttribute('aria-expanded',String(opening));});\ndocument.addEventListener('click',event=>{if(!settingsMenu.contains(event.target)&&!menuToggle.contains(event.target)){settingsMenu.hidden=true;menuToggle.setAttribute('aria-expanded','false');}});\nsettingsMenu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{settingsMenu.hidden=true;menuToggle.setAttribute('aria-expanded','false');}));\n$('refreshRates').addEventListener('click',loadRates);
+const menuToggle=$('menuToggle');
+const settingsMenu=$('settingsMenu');
+function closeSettingsMenu(){
+  settingsMenu.hidden=true;
+  menuToggle.setAttribute('aria-expanded','false');
+}
+menuToggle.addEventListener('click',()=>{
+  const opening=settingsMenu.hidden;
+  settingsMenu.hidden=!opening;
+  menuToggle.setAttribute('aria-expanded',String(opening));
+});
+document.addEventListener('click',event=>{
+  if(!settingsMenu.contains(event.target)&&!menuToggle.contains(event.target)) closeSettingsMenu();
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!settingsMenu.hidden){
+    closeSettingsMenu();
+    menuToggle.focus();
+  }
+});
+settingsMenu.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeSettingsMenu));
+$('refreshRates').addEventListener('click',loadRates);
 $('amount').addEventListener('input',convert);
 $('from').addEventListener('change',convert);
 $('to').addEventListener('change',convert);
