@@ -23,6 +23,95 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;m
 @keyframes splashExit{to{opacity:0;visibility:hidden}}
 @keyframes siteReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.splash-screen{animation-duration:.01ms;animation-delay:.2s}.shell{animation-duration:.01ms;animation-delay:.2s}}
+
+/* Responsive layout refinements: phones, tablets, laptops and wide screens */
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{overflow-x:hidden}
+.shell{width:min(100%,1440px);padding-left:clamp(12px,3vw,34px);padding-right:clamp(12px,3vw,34px)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.grid>.card,.bottom-grid>.card{min-width:0}
+.card-head{flex-wrap:wrap}
+.card-head> :first-child{min-width:0}
+.card-title,.subtle,.nfp-copy,.ff-calendar-copy span{overflow-wrap:anywhere}
+.stat-row>div{min-width:0}
+.stat-value{overflow-wrap:anywhere}
+.chart-wrap{height:clamp(330px,43vw,540px);min-height:330px}
+.tv-chart{min-height:100%;height:100%}
+.chart-foot{gap:8px;flex-wrap:wrap}
+.market{min-width:0;overflow-x:auto}
+.table{min-width:520px}
+.currency-field{min-width:0}
+.currency-field select{width:auto;flex:0 1 112px;min-width:82px}
+.currency-field input{min-width:0}
+.bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ff-calendar-panel{min-width:0}
+.ff-calendar-button{max-width:100%}
+img,iframe,video{max-width:100%}
+button,a,select,input{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:1100px){
+ .shell{padding-left:22px;padding-right:22px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .converter{grid-row:auto}
+ .chart-card,.market{grid-column:1/-1}
+ .chart-wrap{height:clamp(340px,52vw,500px)}
+}
+@media(max-width:760px){
+ .shell{padding:18px 16px 42px}
+ .topbar{align-items:flex-start;flex-wrap:wrap;margin-bottom:24px}
+ .top-actions{margin-left:auto}
+ .hero{align-items:flex-start;flex-direction:column;gap:12px}
+ .updated{text-align:left}
+ .grid,.bottom-grid{grid-template-columns:minmax(0,1fr)}
+ .chart-card,.market{grid-column:auto}
+ .card{padding:17px}
+ .chart-wrap{height:clamp(320px,68vw,440px);min-height:320px}
+ .chart-foot{flex-direction:column}
+ .footer{flex-direction:column;gap:7px}
+ .ff-calendar-panel{align-items:flex-start}
+ .ff-calendar-button{width:100%}
+ .settings-menu{right:0;max-width:calc(100vw - 32px)}
+}
+@media(max-width:430px){
+ .shell{padding-left:12px;padding-right:12px}
+ .brand{gap:9px}
+ .brand-name{font-size:17px}
+ .brand-sub{font-size:8px;letter-spacing:1.2px}
+ .pill{font-size:10px;padding:8px 9px}
+ .top-actions{gap:7px}
+ .icon-btn{width:38px;height:38px}
+ .hero h1{font-size:clamp(27px,8vw,36px);letter-spacing:-1.2px}
+ .card{padding:14px;border-radius:15px}
+ .card-head{gap:8px;margin-bottom:14px}
+ .tag{font-size:8px}
+ .stat-row{gap:8px;flex-wrap:wrap}
+ .stat-row>div{flex:1 1 28%}
+ .currency-field{padding:9px}
+ .currency-field input{font-size:18px}
+ .currency-field select{font-size:11px;max-width:100px}
+ .chart-intervals{gap:5px}
+ .chart-intervals button{padding:7px 8px}
+ .chart-wrap{height:340px;min-height:340px}
+ .ff-calendar-panel{padding:14px;gap:12px}
+ .ff-calendar-mark{width:46px;height:46px;flex-basis:46px}
+ .splash-title{font-size:clamp(52px,15vw,78px)}
+ .splash-mark{width:100px;height:100px;border-radius:25px;margin-bottom:20px}
+ .splash-caption{letter-spacing:2px}
+}
+@media(max-width:340px){
+ .shell{padding-left:9px;padding-right:9px}
+ .brand-sub{letter-spacing:.7px}
+ .pill{font-size:9px}
+ .card{padding:12px}
+ .stat-row>div{flex-basis:100%}
+ .chart-wrap{height:300px;min-height:300px}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:950px){
+ .chart-wrap{height:300px;min-height:300px}
+ .splash-mark{width:76px;height:76px;margin-bottom:12px}
+ .splash-title{font-size:clamp(48px,10vw,80px)}
+ .splash-caption{margin-top:12px}
+}
 </style>
 </head>
 <body>
